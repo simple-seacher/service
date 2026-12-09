@@ -15,4 +15,9 @@
 # VS Code
 .vscode/
 
+# Docs
 .architecture
+.documentation
+
+# LLM's
+AGENTS.md

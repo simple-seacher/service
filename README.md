@@ -1,48 +1,37 @@
 # Search Service
 
-Go-сервис поиска с конфигурируемыми схемами индексов. **Сейчас здесь намеренно нет Go-кода и `go.mod`.** Реализация начнётся после утверждения архитектурной задачи.
+Search Service is a Go search engine project designed around configurable index schemas. The repository currently pins the development environment and provides CI. Service implementation is planned.
 
-## Три репозитория
+## Quick start
 
-- Архитектура/Obsidian: `https://github.com/YOUR_GITHUB_OWNER/search-service-architecture`
-- Приложение и CI: этот репозиторий
-- Окружение/Dev Container: `https://github.com/YOUR_GITHUB_OWNER/search-service-devcontainer` — подключается как Git submodule в `.devcontainer/`
-
-Правила Codex описаны в [AGENTS.md](AGENTS.md).
-
-## Привязка инфраструктуры
-
-После публикации репозитория окружения из корня приложения:
+Clone the repository with its pinned development environment. Your GitHub account needs access to both repositories.
 
 ```bash
-git submodule add https://github.com/YOUR_GITHUB_OWNER/search-service-devcontainer.git .devcontainer
-git add .gitmodules .devcontainer
-git commit -m "chore: pin devcontainer infrastructure"
+git clone --recurse-submodules https://github.com/simple-seacher/service.git
+cd service
 ```
 
-При новом клонировании:
+Follow the quick start in `.devcontainer/README.md` to configure and open the workspace.
 
-```bash
-git clone --recurse-submodules https://github.com/YOUR_GITHUB_OWNER/search-service.git
-cd search-service
-cp .devcontainer/.env.example .devcontainer/.env
-# Открыть проект в VS Code -> Dev Containers: Reopen in Container
+## Intended data flow
+
+Indexing and search are separate flows. Index definitions describe the data the search engine works with.
+
+```mermaid
+flowchart LR
+    Source[Data source] --> Ingestion
+    Ingestion --> Indexing
+    Indexing --> Index[(Search index)]
+    Query[Search request] --> Retrieval
+    Index --> Retrieval
+    Retrieval --> Results[Search results]
 ```
 
-## Проверки качества
+## CI
 
-Workflow `.github/workflows/quality.yml` в этой фазе успешно выполняет bootstrap-проверку. При появлении `go.mod` будут включены `gofmt`, `go mod tidy -diff`, `go vet`, `golangci-lint`, тесты с `-race` и сбор отчёта покрытия.
+The `quality` job checks the `.devcontainer` Git submodule configuration on pull requests and pushes to `main`.
 
-Значение GitHub repository variable `MIN_COVERAGE` по умолчанию `0` — только до появления реального baseline. После первой реализации согласуем положительный порог.
+## Documentation
 
-Команды для локальной проверки после появления Go-модуля:
-
-```bash
-gofmt -l .
-go vet ./...
-golangci-lint run ./...
-go test -race -covermode=atomic -coverprofile=coverage.out ./...
-go tool cover -func=coverage.out
-```
-
-В этом репозитории нет production-deploy, Kafka, inference, RAG и Go-кода.
+- [Search Service documentation](https://github.com/simple-seacher/documentation)
+- [Development environment](https://github.com/simple-seacher/devcontainer)
