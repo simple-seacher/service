@@ -1,0 +1,23 @@
+server:
+  # Set HTTP_ADDR to override the listen address at startup.
+  address: "127.0.0.1:8080"
+  read_timeout: 5s
+  write_timeout: 10s
+  shutdown_timeout: 15s
+
+sql:
+  # The host is the PostgreSQL service name inside the Dev Container network.
+  # Supply DB_PASSWORD through the environment.
+  host: postgres
+  port: 5432
+  name: search
+  user: search
+  max_request_time: 5s
+  ssl_mode: disable
+  pool:
+    max_open_conns: 10
+    max_idle_conns: 5
+    conn_max_lifetime: 30m
+  retry:
+    max_attempts: 10
+    delay: 2s

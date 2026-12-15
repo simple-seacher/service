@@ -21,3 +21,10 @@
 
 # LLM's
 AGENTS.md
+
+# Go build and coverage output
+/bin/
+/coverage.out
+
+# Trash
+tmp/
